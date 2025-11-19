@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simple Job Board</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: #0d6efd;
+    color: white;
+    padding: 1rem 2rem;
+    text-align: center;
+  }
+  main {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 1rem;
+    background: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  h1, h2, h3 {
+    margin: 1rem 0;
+  }
+  ul.job-list {
+    list-style: none;
+    padding: 0;
+  }
+  ul.job-list li {
+    padding: 1rem;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  ul.job-list li:hover {
+    background: #e9f0ff;
+  }
+  .job-title {
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+  .job-company {
+    color: #666;
+  }
+  button {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    margin-top: 1rem;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 4px;
+  }
+  button:hover {
+    background: #0745c1;
+  }
+  .job-detail, .job-form {
+    display: none;
+    padding: 1rem;
+    border-top: 1px solid #ddd;
+  }
+  .show {
+    display: block;
+  }
+  form label {
+    display: block;
+    margin: 0.5rem 0 0.2rem;
+    font-weight: bold;
+  }
+  form input[type=text],
+  form textarea,
+  form input[type=number] {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    box-sizing: border-box;
+  }
+  form textarea {
+    height: 80px;
+  }
+  .close-btn {
+    background: #dc3545;
+    margin-top: 0.5rem;
+  }
+  .close-btn:hover {
+    background: #a71d2a;
+  }
+  @media (max-width:600px) {
+    main {
+      margin: 1rem;
+      padding: 0.8rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Welcome to Simple Job Board</h1>
+  <button id="showFormBtn">Post a Job</button>
+</header>
+
+<main>
+  <section>
+    <h2>Featured Jobs</h2>
+    <ul class="job-list" id="jobList">
+      <li data-id="1">
+        <span class="job-title">Frontend Developer</span><br />
+        <span class="job-company">XYZ Inc.</span>
+      </li>
+      <li data-id="2">
+        <span class="job-title">Backend Engineer</span><br />
+        <span class="job-company">ABC Corp.</span>
+      </li>
+      <li data-id="3">
+        <span class="job-title">UI/UX Designer</span><br />
+        <span class="job-company">Creative LLC</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="job-detail" id="jobDetail">
+    <h3 id="detailTitle">Job Title</h3>
+    <p><strong>Company:</strong> <span id="detailCompany"></span></p>
+    <p><strong>Location:</strong> <span id="detailLocation"></span></p>
+    <p><strong>Description:</strong></p>
+    <p id="detailDescription"></p>
+    <p><strong>Salary:</strong> <span id="detailSalary"></span></p>
+    <button class="close-btn" id="closeDetailBtn">Close</button>
+  </section>
+
+  <section class="job-form" id="jobForm">
+    <h2>Post a New Job</h2>
+    <form id="postJobForm">
+      <label for="title">Job Title*</label>
+      <input type="text" id="title" name="title" required />
+      <label for="company">Company*</label>
+      <input type="text" id="company" name="company" required />
+      <label for="location">Location</label>
+      <input type="text" id="location" name="location" />
+      <label for="description">Description</label>
+      <textarea id="description" name="description"></textarea>
+      <label for="salary">Salary</label>
+      <input type="number" id="salary" name="salary" />
+      <button type="submit">Submit Job</button>
+      <button type="button" class="close-btn" id="closeFormBtn">Cancel</button>
+    </form>
+  </section>
+</main>
+
+<script>
+  const jobs = {
+    1: { title: "Frontend Developer", company: "XYZ Inc.", location: "New York, USA", description: "Build amazing user interfaces with React.", salary: "$80,000" },
+    2: { title: "Backend Engineer", company: "ABC Corp.", location: "San Francisco, USA", description: "Work on scalable backend APIs with Node.js.", salary: "$95,000" },
+    3: { title: "UI/UX Designer", company: "Creative LLC", location: "Remote", description: "Design intuitive user experiences.", salary: "$70,000" }
+  };
+
+  const jobList = document.getElementById('jobList');
+  const jobDetail = document.getElementById('jobDetail');
+  const jobForm = document.getElementById('jobForm');
+  const showFormBtn = document.getElementById('showFormBtn');
+  const closeDetailBtn = document.getElementById('closeDetailBtn');
+  const closeFormBtn = document.getElementById('closeFormBtn');
+
+  jobList.addEventListener('click', e => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    const jobId = li.getAttribute('data-id');
+    const job = jobs[jobId];
+    if (job) {
+      document.getElementById('detailTitle').textContent = job.title;
+      document.getElementById('detailCompany').textContent = job.company;
+      document.getElementById('detailLocation').textContent = job.location || "N/A";
+      document.getElementById('detailDescription').textContent = job.description || "No description provided.";
+      document.getElementById('detailSalary').textContent = job.salary || "Not specified";
+      jobDetail.classList.add('show');
+      jobForm.classList.remove('show');
+    }
+  });
+
+  closeDetailBtn.addEventListener('click', () => {
+    jobDetail.classList.remove('show');
+  });
+
+  showFormBtn.addEventListener('click', () => {
+    jobForm.classList.add('show');
+    jobDetail.classList.remove('show');
+  });
+
+  closeFormBtn.addEventListener('click', () => {
+    jobForm.classList.remove('show');
+  });
+
+  document.getElementById('postJobForm').addEventListener('submit', e => {
+    e.preventDefault();
+    // Simulate adding job to list (in real app, send to backend)
+    const form = e.target;
+    const newId = Object.keys(jobs).length + 1;
+    const job = {
+      title: form.title.value,
+      company: form.company.value,
+      location: form.location.value,
+      description: form.description.value,
+      salary: form.salary.value ? "$" + form.salary.value : undefined
+    };
+    jobs[newId] = job;
+
+    // Add new job to list
+    const li = document.createElement('li');
+    li.setAttribute('data-id', newId);
+    li.innerHTML = `<span class="job-title">${job.title}</span><br /><span class="job-company">${job.company}</span>`;
+    jobList.appendChild(li);
+
+    form.reset();
+    jobForm.classList.remove('show');
+    alert("Job posted successfully!");
+  });
+</script>
+
+</body>
+</html>
